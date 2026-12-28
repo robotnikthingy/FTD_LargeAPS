@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Keep in step with LargeApsPlugin.cs and ModFiles\plugin.json. -->
+    <Version>0.1.0</Version>
+
+    <!-- Where things are. Override on the command line, e.g. -p:FtdManaged="D:\...\From_The_Depths_Data\Managed" -->
+    <FtdManaged Condition="'$(FtdManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\From The Depths\From_The_Depths_Data\Managed</FtdManaged>
+    <FtdModsDir Condition="'$(FtdModsDir)' == ''">$(USERPROFILE)\AppData\LocalLow\Brilliant Skies\From_The_Depths\Mods</FtdModsDir>
+    <FtdModApiDll Condition="'$(FtdModApiDll)' == ''">$(FtdModsDir)\FtdModApi\FtdModApi.dll</FtdModApiDll>
+  </PropertyGroup>
+
+  <!-- Private=false: used to compile, never copied next to our DLL. The game already has them loaded. -->
+  <ItemGroup>
+    <Reference Include="FtdModApi" HintPath="$(FtdModApiDll)" Private="false" />
+    <Reference Include="Modding" HintPath="$(FtdManaged)\Modding.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckPaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(FtdModApiDll)')" Text="FtdModApi.dll not found at $(FtdModApiDll). Install FtdModApi, or pass -p:FtdModApiDll=&lt;path&gt;." />
+    <Error Condition="!Exists('$(FtdManaged)\Modding.dll')" Text="Game DLLs not found in $(FtdManaged). Pass -p:FtdManaged=&lt;path&gt;." />
+  </Target>
+
+  <!-- Only copied into the game when asked (close the game first): dotnet build -c Release -p:Deploy=true -->
+  <Target Name="DeployToFtd" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(TargetPath);ModFiles\plugin.json;ModFiles\header.header" DestinationFolder="$(FtdModsDir)\LargeAPS" />
+    <Message Importance="high" Text="Deployed LargeAPS to $(FtdModsDir)\LargeAPS" />
+  </Target>
+
+</Project>

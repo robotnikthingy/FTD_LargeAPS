@@ -1,0 +1,8 @@
+{
+  "name": "LargeAPS",
+  "version": "0.1.0",
+  "gameversion": "4.4.4",
+  "depends": ["FtdModApi"],
+  "conflicts": [],
+  "filename": "LargeAPS.dll"
+}

@@ -1,0 +1,9 @@
+{
+  "Authors": "robotnikthingy",
+  "Version": "00000000-0000-0000-0000-000000000000",
+  "ComponentId": {
+    "Guid": "75f44823-56e8-4879-b75a-c0dbb9685044",
+    "Name": "LargeAPS"
+  },
+  "Description": "Raises the largest APS gauge from 500 mm to 1000 mm. Needs FtdModApi."
+}
